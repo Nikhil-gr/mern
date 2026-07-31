@@ -1,13 +1,11 @@
 import 'dotenv/config'
 import express from 'express'
-import bodyParser from 'body-parser'
 import type { Express, Request, Response } from 'express'
 import connectDB from './modules/config/db.ts'
 
 const app: Express = express()
-app.use(bodyParser)
 app.use(express.json())
-const port = 3000
+const port = 3001
 app.get('/', (req: Request, res: Response) => {
     res.send('Hello World!')
 })
