@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:3000";
+const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
 
 async function proxyRequest(request: NextRequest, method: string) {
   const path = request.nextUrl.pathname.replace("/api", "");
