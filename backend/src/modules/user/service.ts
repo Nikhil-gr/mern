@@ -30,6 +30,20 @@ export const createUserService = async (
     }
 }
 
+export const getUserService = async (id: string) => {
+    const user = await User.findById(id)
+    if (!user) {
+        throw new Error('User not found')
+    }
+    return {
+        statusCode: 200,
+        success: true,
+        data: {
+            user: formatUserResponse(user),
+        },
+    }
+}
+
 export const updateUserService = async (
     email: string,
     params: Partial<IUser>

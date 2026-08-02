@@ -2,13 +2,29 @@ import 'dotenv/config'
 import express from 'express'
 import type { Express, Request, Response } from 'express'
 import connectDB from './modules/config/db.ts'
+import userRoutes from './modules/user/routes.ts'
+import dns from 'dns'
+import cors from 'cors'
 
+dns.setServers(['8.8.8.8'])
 const app: Express = express()
+
+app.use(
+    cors({
+        origin: 'http://localhost:3000',
+        credentials: true,
+    })
+)
 app.use(express.json())
-const port = 3001
-app.get('/', (req: Request, res: Response) => {
-    res.send('Hello World!')
-})
+const port = 4000
+// app.use('/', (req: Request, res: Response) => {
+//     res.send('Hello World!')
+// })
+app.use(
+    '/api/user',
+
+    userRoutes
+)
 
 const server = async () => {
     await connectDB()
