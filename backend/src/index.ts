@@ -5,6 +5,7 @@ import connectDB from './modules/config/db.ts'
 import userRoutes from './modules/user/routes.ts'
 import dns from 'dns'
 import cors from 'cors'
+import authRoutes from './modules/auth/routes.ts'
 
 dns.setServers(['8.8.8.8'])
 const app: Express = express()
@@ -21,10 +22,12 @@ const port = 4000
 //     res.send('Hello World!')
 // })
 app.use(
-    '/api/user',
+    '/user',
 
     userRoutes
 )
+
+app.use('/auth', authRoutes)
 
 const server = async () => {
     await connectDB()

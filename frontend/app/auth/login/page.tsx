@@ -19,16 +19,13 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:4000/api/user/createUser",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password, name }),
+      const response = await fetch("/api/auth/signUp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({ email, password, name }),
+      });
 
       const data = await response.json();
 
@@ -39,6 +36,7 @@ export default function LoginPage() {
       const userData = data.userResponse?.data?.user || data.user;
       localStorage.setItem("user", JSON.stringify(userData));
 
+      document.cookie = `jwtToken=${data.userResponse?.data?.jwtToken || data.jwtToken}; path=/;`;
       router.push("/auth/success");
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
