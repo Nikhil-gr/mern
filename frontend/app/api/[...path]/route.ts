@@ -9,6 +9,10 @@ async function proxyRequest(request: NextRequest, method: string) {
 
   const headers = new Headers(request.headers);
   headers.delete("host");
+  const sessionToken = request.cookies.get("jwtToken")?.value;
+  if (sessionToken && !headers.has("authorization")) {
+    headers.set("authorization", `Bearer ${sessionToken}`);
+  }
 
   const proxyOptions: RequestInit = {
     method,
@@ -21,6 +25,8 @@ async function proxyRequest(request: NextRequest, method: string) {
       proxyOptions.body = body;
     }
   }
+
+  console.log(`Proxying ${method} request to: ${url}`);
 
   try {
     const response = await fetch(url, proxyOptions);
@@ -35,10 +41,29 @@ async function proxyRequest(request: NextRequest, method: string) {
       isJson ? "application/json" : "text/plain",
     );
 
-    return new NextResponse(responseData, {
+    let responseJson: { jwtToken?: string } | undefined;
+    if (isJson && responseData) {
+      try {
+        responseJson = JSON.parse(responseData);
+      } catch {
+        // Preserve the backend response even if it incorrectly labels invalid JSON.
+      }
+    }
+
+    const nextResponse = new NextResponse(responseData, {
       status: response.status,
       headers: responseHeaders,
     });
+    if (responseJson?.jwtToken) {
+      nextResponse.cookies.set("jwtToken", responseJson.jwtToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+      });
+    }
+
+    return nextResponse;
   } catch (error) {
     console.error(`Proxy error for ${method} ${url}:`, error);
     return NextResponse.json(

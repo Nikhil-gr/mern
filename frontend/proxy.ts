@@ -15,18 +15,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Check if user is authenticated via cookie
-  const userCookie = request.cookies.get("user")?.value;
-
+  const jwtToken = request.cookies.get("jwtToken")?.value;
   // Redirect unauthenticated users trying to access protected routes
-  if (isProtectedRoute(pathname) && !userCookie) {
+  if (isProtectedRoute(pathname) && !jwtToken) {
     const loginUrl = new URL("/auth/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
   // Redirect authenticated users away from public routes (like login)
-  if (isPublicRoute(pathname) && userCookie && pathname !== "/") {
+  if (isPublicRoute(pathname) && jwtToken && pathname !== "/") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 

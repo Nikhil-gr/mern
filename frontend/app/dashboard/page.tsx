@@ -16,11 +16,12 @@ export default function DashboardPage() {
     const fetchUserData = async () => {
       try {
         const userData = localStorage.getItem("user");
+        console.log("userData from localStorage:", userData);
         if (userData) {
           const parsedUser = JSON.parse(userData);
           const userId = parsedUser._id || parsedUser.id;
           if (userId) {
-            const response = await fetch(`/api/user/user/${userId}`);
+            const response = await fetch(`/api/user/getUser/${userId}`);
             if (!response.ok) {
               throw new Error("Failed to fetch user data");
             }
@@ -40,9 +41,10 @@ export default function DashboardPage() {
     fetchUserData();
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem("user");
-    window.location.href = "/auth/login";
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.assign("/auth/login");
   };
 
   if (loading) {
@@ -83,20 +85,7 @@ export default function DashboardPage() {
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
                   Welcome to your Dashboard!
                 </h2>
-                {user && (
-                  <div className="mt-4 space-y-2">
-                    <p className="text-lg text-gray-700 dark:text-gray-300">
-                      <span className="font-semibold">Email:</span> {user.email}
-                    </p>
-                    <p className="text-lg text-gray-700 dark:text-gray-300">
-                      <span className="font-semibold">User ID:</span> {user._id}
-                    </p>
-                    <p className="text-lg text-gray-700 dark:text-gray-300">
-                      <span className="font-semibold">Member since:</span>{" "}
-                      {new Date(user.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                )}
+
                 <div className="mt-8">
                   <p className="text-gray-600 dark:text-gray-400">
                     This is your personal dashboard. More features coming soon!

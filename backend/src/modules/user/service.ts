@@ -55,14 +55,3 @@ export const updateUserService = async (
         user,
     }
 }
-export const login = async (email: string, password: string) => {
-    const user = await User.findOne({ email }).exec()
-    if (!user) {
-        throw new Error('user is not available')
-    }
-    const _true = user.password === password
-    if (!_true) {
-        throw new Error('password doesnpt match')
-    }
-    return { user }
-}

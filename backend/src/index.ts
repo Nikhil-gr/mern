@@ -9,6 +9,10 @@ import authRoutes from './modules/auth/routes.ts'
 
 dns.setServers(['8.8.8.8'])
 const app: Express = express()
+app.use((req, res, next) => {
+    console.log(req.method, req.url)
+    next()
+})
 
 app.use(
     cors({
@@ -28,6 +32,10 @@ app.use(
 )
 
 app.use('/auth', authRoutes)
+
+app.use('/', (req: Request, res: Response) => {
+    res.send('Hello World!')
+})
 
 const server = async () => {
     await connectDB()

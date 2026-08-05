@@ -3,7 +3,7 @@ import { MONGO_URL } from '../../environmentValidation.ts'
 
 const connectDB = async () => {
     try {
-        const conn = mongoose.connect(String(MONGO_URL))
+        const conn = await mongoose.connect(String(MONGO_URL))
     } catch (error) {
         process.exit(1)
     }
